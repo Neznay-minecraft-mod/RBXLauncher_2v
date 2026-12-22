@@ -1,0 +1,22 @@
+name: Build exe
+on:
+  push:
+  workflow_dispatch:
+jobs:
+  build:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Configure
+        shell: pwsh
+        run: |
+          $cm = Get-ChildItem -Path . -Recurse -Filter CMakeLists.txt | Select-Object -First 1
+          if (-not $cm) { throw "CMakeLists.txt не найден в репозитории" }
+          Write-Host "Проект: $($cm.DirectoryName)"
+          cmake -S $cm.DirectoryName -B build -A x64
+      - name: Build
+        run: cmake --build build --config Release
+      - uses: actions/upload-artifact@v4
+        with:
+          name: RbxLauncher
+          path: build/Release/RbxLauncher.exe
